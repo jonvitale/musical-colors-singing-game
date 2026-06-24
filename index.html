@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraSing - Real-Time Vocal Range & Quality Coach</title>
+    
+    <!-- Modern Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Design styling -->
+    <link rel="stylesheet" href="css/main.css">
+    
+    <!-- Meyda.js for Audio Feature Extraction (loaded via CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/meyda/dist/web/meyda.min.js"></script>
+    <!-- Tone.js for Cadence Playback and Synth Sound Effects (loaded via CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Navigation Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                        <line x1="12" x2="12" y1="19" y2="22"></line>
+                    </svg>
+                </div>
+                <h1 class="logo-text">Aura<span>Sing</span></h1>
+            </div>
+            
+            <div class="system-status">
+                <span class="status-dot green"></span>
+                <span class="status-label">Local Engine Active</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="app-main">
+            
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="view-section active">
+                <div class="dashboard-layout">
+                    
+                    <!-- Left: Profile Panel -->
+                    <div class="profile-card glass-panel">
+                        <div class="avatar-container">
+                            <div class="avatar-overlay">
+                                <span id="avatar-emoji">🎤</span>
+                            </div>
+                            <button class="edit-avatar-btn" id="btn-edit-profile">
+                                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none">
+                                    <path d="M12 20h9"></path>
+                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div class="user-info">
+                            <h2 class="user-name" id="user-display-name">Guest Singer</h2>
+                            <p class="user-classification" id="user-vocal-class">Voice Undetected</p>
+                        </div>
+
+                        <!-- Range Details List -->
+                        <div class="vocal-specs">
+                            <div class="spec-row">
+                                <div class="spec-label">
+                                    <span class="dot-indicator blue"></span>
+                                    Lowest Note
+                                </div>
+                                <div class="spec-value" id="val-low-note">--</div>
+                            </div>
+                            <div class="spec-row">
+                                <div class="spec-label">
+                                    <span class="dot-indicator pink"></span>
+                                    Highest Note
+                                </div>
+                                <div class="spec-value" id="val-high-note">--</div>
+                            </div>
+                            <div class="spec-row">
+                                <div class="spec-label">
+                                    <span class="dot-indicator purple"></span>
+                                    Vocal Break (Passaggio)
+                                </div>
+                                <div class="spec-value" id="val-passaggio-note">--</div>
+                            </div>
+                            <div class="spec-row">
+                                <div class="spec-label">
+                                    <span class="dot-indicator cyan"></span>
+                                    Total Range
+                                </div>
+                                <div class="spec-value" id="val-range-octaves">--</div>
+                            </div>
+                        </div>
+
+                        <!-- Keyboard Span Preview -->
+                        <div class="range-keyboard-preview">
+                            <div class="keyboard-track" id="keyboard-track">
+                                <!-- Generated key highlights in app.js -->
+                            </div>
+                            <div class="keyboard-legend">
+                                <span>C2 (Low)</span>
+                                <span>C4 (Mid)</span>
+                                <span>C6 (High)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Game Library Panel -->
+                    <div class="library-panel">
+                        <h2 class="panel-title">Singing Labs & Mini-Games</h2>
+                        
+                        <div class="games-grid">
+                            
+                            <!-- Game 1: Vocal Range Tester (ACTIVE) -->
+                            <div class="game-card active pulse-border" id="card-range-tester">
+                                <div class="card-glow"></div>
+                                <div class="card-icon cyan-theme">
+                                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
+                                        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
+                                    </svg>
+                                </div>
+                                <div class="card-content">
+                                    <div class="card-header-row">
+                                        <h3 class="card-title">Vocal Range Tester</h3>
+                                        <span class="badge active-badge">Core Lab</span>
+                                    </div>
+                                    <p class="card-description">Sweep from your comfortable register to determine your highest head notes and lowest chest notes. Finds your passagio breakpoint.</p>
+                                    <button class="play-btn" id="btn-start-range-game">Launch Range Lab</button>
+                                </div>
+                            </div>
+
+                            <!-- Game 2: Land the Plane (ACTIVE) -->
+                            <div class="game-card active pulse-border" id="card-plane-game">
+                                <div class="card-glow"></div>
+                                <div class="card-icon cyan-theme" style="background: rgba(168, 85, 247, 0.12); color: var(--purple); border-color: rgba(168, 85, 247, 0.2);">
+                                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
+                                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+                                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                                    </svg>
+                                </div>
+                                <div class="card-content">
+                                    <div class="card-header-row">
+                                        <h3 class="card-title">Land the Plane</h3>
+                                        <span class="badge active-badge" style="background: rgba(168, 85, 247, 0.15); color: var(--purple); border-color: rgba(168, 85, 247, 0.2);">Tonal Gravity</span>
+                                    </div>
+                                    <p class="card-description">Guide your plane through a diatonic resolution path back to "Do". Develop relative pitch by hearing and singing the steps to land safely.</p>
+                                    <button class="play-btn" id="btn-start-plane-game" style="background: var(--purple); box-shadow: 0 4px 12px var(--purple-glow);">Launch Plane Lab</button>
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Range Tester View -->
+            <section id="view-range-tester" class="view-section">
+                <div class="test-container glass-panel">
+                    
+                    <!-- Back button / Exit -->
+                    <div class="test-header">
+                        <button class="back-btn" id="btn-exit-test">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+                                <path d="m15 18-6-6 6-6"></path>
+                            </svg>
+                            Back to Dashboard
+                        </button>
+                        <div class="step-indicator">
+                            <span class="step-dot active" id="dot-step-1" title="Highest Note">1</span>
+                            <span class="step-line"></span>
+                            <span class="step-dot" id="dot-step-2" title="Lowest Note">2</span>
+                            <span class="step-line"></span>
+                            <span class="step-dot" id="dot-step-3" title="Results">3</span>
+                        </div>
+                    </div>
+
+                    <!-- Inner Grid Layout -->
+                    <div class="test-grid">
+                        
+                        <!-- Left Panel: Pitch Dial and Visual Feedback -->
+                        <div class="feedback-column">
+                            
+                            <!-- Scrolling Pitch History Line Chart -->
+                            <div class="pitch-chart-wrapper" style="width: 100%; position: relative; margin-bottom: 1.25rem;">
+                                <div class="pitch-chart-glass" style="position: absolute; inset: 0; background: rgba(255,255,255,0.01); border: 1px solid var(--border-color); border-radius: 12px; backdrop-filter: blur(12px); pointer-events: none; z-index: 1;"></div>
+                                <canvas id="canvas-pitch-history" width="480" height="220" style="display: block; width: 100%; height: 220px; position: relative; z-index: 2; border-radius: 12px;"></canvas>
+                                
+                                <!-- Floating Note Display Overlay -->
+                                <div class="chart-note-overlay" style="position: absolute; top: 1rem; right: 1rem; z-index: 3; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none;">
+                                    <div id="live-note-name" style="font-size: 2.2rem; font-weight: 800; color: var(--cyan); text-shadow: 0 0 10px rgba(6, 182, 212, 0.4); line-height: 1;">--</div>
+                                    <div id="live-frequency" style="font-size: 0.85rem; color: var(--text-muted); font-family: var(--font-code); margin-top: 0.2rem;">-- Hz</div>
+                                </div>
+
+                                <!-- Sustain Progress Indicator -->
+                                <div class="sustain-progress-container" id="sustain-container" style="position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 3; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 0.75rem; border-radius: 6px; backdrop-filter: blur(4px);">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; margin-bottom: 0.3rem;">
+                                        <span style="color: rgba(255,255,255,0.7); font-weight: 500;">Hold note steady to lock:</span>
+                                        <strong id="sustain-pct" style="color: var(--cyan); font-family: var(--font-code);">0%</strong>
+                                    </div>
+                                    <div class="sustain-bar-track" style="width: 100%; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden;">
+                                        <div id="sustain-bar-fill" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--cyan), #a855f7); box-shadow: 0 0 6px var(--cyan); transition: width 0.1s ease;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Register Badge -->
+                            <div class="vocal-register-badge" id="vocal-register-badge">
+                                <span class="badge-dot animate-pulse"></span>
+                                <span id="lbl-register-name">No Audio detected</span>
+                            </div>
+
+                            <!-- Decibel Meter -->
+                            <div class="volume-meter-wrapper">
+                                <span class="meter-label">Volume</span>
+                                <div class="volume-bar-track">
+                                    <div class="volume-bar-fill" id="volume-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Instructions & Graphs -->
+                        <div class="instructions-column">
+                            
+                            <!-- Interactive Guide Card -->
+                            <div class="guide-card">
+                                <h3 class="guide-title" id="guide-header">Let's begin</h3>
+                                <p class="guide-text" id="guide-body">We will test your vocal range by first finding your high note, then finding your low note. To get started, click the button below to enable your microphone.</p>
+                                
+                                <div class="mic-selector-wrapper" style="margin-bottom: 1.25rem; display: none;" id="mic-selector-container">
+                                    <label for="select-mic" style="display: block; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem;">Audio Input Source</label>
+                                    <select id="select-mic" style="width: 100%; background: #0c1222; border: 1px solid var(--border-color); color: white; padding: 0.6rem 0.8rem; border-radius: 8px; font-family: var(--font-main); font-size: 0.85rem; outline: none; cursor: pointer; transition: border-color 0.2s;">
+                                        <option value="">Default Microphone</option>
+                                    </select>
+                                    <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.35rem; display: flex; justify-content: space-between;">
+                                        <span>Diagnostic Input Level:</span>
+                                        <strong id="diag-volume-num" style="font-family: var(--font-code); color: var(--cyan);">0.00</strong>
+                                    </div>
+                                </div>
+
+                                <div class="guide-action-row" style="display: flex; gap: 1rem; width: 100%; justify-content: center; flex-wrap: wrap;">
+                                    <button class="secondary-action-btn" id="btn-range-back" style="display: none;">Back</button>
+                                    <button class="primary-action-btn" id="btn-range-action">Start Calibration</button>
+                                    <button class="secondary-action-btn" id="btn-range-retry" style="display: none;">Retry</button>
+                                </div>
+                            </div>
+
+                            <!-- Real-Time Waveform & FFT Visualizer -->
+                            <div class="visualizer-container">
+                                <div class="viz-header">
+                                    <span class="viz-title">Vocal Harmonics Spectrum</span>
+                                    <span class="viz-tag" id="viz-register-state">Spectrum Analysis</span>
+                                </div>
+                                <div class="viz-canvases">
+                                    <canvas id="canvas-fft" width="480" height="140"></canvas>
+                                    <canvas id="canvas-waveform" width="480" height="60"></canvas>
+                                </div>
+                                <div class="viz-footer">
+                                    <span>Fundamental (F₀)</span>
+                                    <span>2nd Harmonic (2F₀)</span>
+                                    <span>3rd Harmonic (3F₀)</span>
+                                    <span>4th Harmonic (4F₀)</span>
+                                </div>
+                            </div>
+
+                            <!-- Live Range Chart -->
+                            <div class="test-range-bar-wrapper">
+                                <div class="viz-header">
+                                    <span class="viz-title">Registered Pitch Envelope</span>
+                                </div>
+                                <div class="pitch-range-bar-container">
+                                    <div class="range-node range-min" id="node-tracker-min">--</div>
+                                    <div class="range-node range-mid" id="node-tracker-mid">--</div>
+                                    <div class="range-node range-max" id="node-tracker-max">--</div>
+                                    
+                                    <div class="range-connecting-bar">
+                                        <div class="range-connecting-fill" id="tracker-connecting-fill"></div>
+                                        <div class="current-pitch-indicator" id="tracker-current-indicator"></div>
+                                    </div>
+                                    
+                                    <div class="range-scale">
+                                        <span>C2 (65Hz)</span>
+                                        <span>C3 (131Hz)</span>
+                                        <span>C4 (262Hz)</span>
+                                        <span>C5 (523Hz)</span>
+                                        <span>C6 (1047Hz)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Land the Plane Game View -->
+            <section id="view-plane-game" class="view-section">
+                <div class="test-container glass-panel">
+                    
+                    <!-- Game Header -->
+                    <div class="test-header">
+                        <button class="back-btn" id="btn-exit-game">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+                                <path d="m15 18-6-6 6-6"></path>
+                            </svg>
+                            Back to Dashboard
+                        </button>
+                        <div class="game-stats-row" style="display: flex; gap: 2rem; align-items: center;">
+                            <div class="stat-badge" style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted);">SCORE: <span id="game-score" style="font-family: var(--font-code); color: var(--cyan); font-weight: bold; font-size: 1.15rem;">0</span></div>
+                            <div class="stat-badge" style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted);">LIVES: <span id="game-lives" style="font-family: var(--font-code); color: var(--pink); font-weight: bold; font-size: 1.15rem;">✈️ ✈️ ✈️</span></div>
+                            <div class="stat-badge" style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted);">LEVEL: <span id="game-level" style="font-family: var(--font-code); color: var(--amber); font-weight: bold; font-size: 1.15rem;">1</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Game Main Panel -->
+                    <div class="game-panel-layout">
+                        
+                        <!-- Canvas/Rendering Area -->
+                        <div class="game-canvas-container">
+                            <canvas id="canvas-plane-game" width="450" height="600"></canvas>
+                            
+                            <!-- Game Status overlay messages -->
+                            <div id="game-message-overlay">
+                                <h2 id="game-overlay-title">LAND THE PLANE</h2>
+                                <p id="game-overlay-body">
+                                    A grounding cadence will play. Sing the solfege note to steer the plane to that row. Keep your voice steady to fly through the targets and land safely on the runway!
+                                </p>
+
+                                <!-- Tonal Center Control Area (moved inside overlay) -->
+                                <div class="game-control-bar" id="game-tonal-control-bar">
+                                    <label for="slider-tonal-center">Tonal Center Picker</label>
+                                    <input type="range" id="slider-tonal-center" min="40" max="76" value="55" step="1">
+                                    <span id="slider-note-display" class="slider-value-display">G3</span>
+                                </div>
+
+                                <button class="primary-action-btn" id="btn-start-game-play">Start Flight</button>
+
+                                <!-- Ear Training Practice Section -->
+                                <div id="game-practice-section">
+                                    <div class="practice-controls-row">
+                                        <span class="practice-tagline">Train before your flight</span>
+                                        <button class="practice-action-btn" id="btn-practice-play-pause">
+                                            <span class="btn-icon">▶</span> <span class="btn-text">Play</span>
+                                        </button>
+                                    </div>
+                                    <canvas id="canvas-practice-visualization" width="380" height="200"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Live Note Lock Indicator (small badge in corner of screen) -->
+                            <div id="game-note-badge">
+                                <span class="badge-dot animate-pulse"></span>
+                                <span id="game-note-label">--</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal-overlay" id="profile-modal">
+        <div class="modal-content glass-panel">
+            <h2 class="modal-title">Customize Profile</h2>
+            <div class="modal-form-group">
+                <label for="input-user-name">Singer Name</label>
+                <input type="text" id="input-user-name" placeholder="Guest Singer">
+            </div>
+            <div class="modal-form-group">
+                <label>Select Avatar Emoji</label>
+                <div class="emoji-selector">
+                    <button class="emoji-btn active">🎤</button>
+                    <button class="emoji-btn">👨‍🎤</button>
+                    <button class="emoji-btn">👩‍🎤</button>
+                    <button class="emoji-btn">🎵</button>
+                    <button class="emoji-btn">🎶</button>
+                    <button class="emoji-btn">🌟</button>
+                    <button class="emoji-btn">🔥</button>
+                    <button class="emoji-btn">👑</button>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" id="btn-close-modal">Cancel</button>
+                <button class="modal-btn save" id="btn-save-profile">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load main script with cache busting -->
+    <script type="module" src="js/app.js?v=9"></script>
+</body>
+</html>
